@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{% if object %}Editar Grupo{% else %}Nuevo Grupo{% endif %}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h1 class="h4 mb-0">
+                    {% if object %}Editar Grupo: {{ object.name }}{% else %}Crear Nuevo Grupo{% endif %}
+                </h1>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% for error in form.name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold">{{ form.permissions.label }}</label>
+                            <div class="border rounded p-3 bg-light" style="max-height: 320px; overflow-y: auto;">
+                                {% for checkbox in form.permissions %}
+                                <div class="form-check mb-1">
+                                    {{ checkbox.tag }}
+                                    <label class="form-check-label small" for="{{ checkbox.id_for_label }}">
+                                        {{ checkbox.choice_label }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">{{ form.usuarios.label }}</label>
+                            <div class="border rounded p-3 bg-light" style="max-height: 320px; overflow-y: auto;">
+                                {% for checkbox in form.usuarios %}
+                                <div class="form-check mb-1">
+                                    {{ checkbox.tag }}
+                                    <label class="form-check-label small" for="{{ checkbox.id_for_label }}">
+                                        {{ checkbox.choice_label }}
+                                    </label>
+                                </div>
+                                {% empty %}
+                                <p class="text-muted small mb-0">No hay usuarios disponibles.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Guardar grupo
+                        </button>
+                        <a href="{% url 'incidencias_app:grupo_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

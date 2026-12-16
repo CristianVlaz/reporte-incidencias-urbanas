@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Iniciar sesión · Incidencias Urbanas{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h1 class="h4 mb-0">
+                    <i class="bi bi-shield-lock-fill text-primary me-2"></i>Iniciar sesión
+                </h1>
+            </div>
+            <div class="card-body p-4">
+                {% if next %}
+                    <div class="alert alert-info small">
+                        Debes iniciar sesión para acceder al recurso solicitado.
+                    </div>
+                {% endif %}
+
+                {% if error_bloqueo %}
+                    <div class="alert alert-danger small d-flex align-items-start gap-2" role="alert">
+                        <i class="bi bi-shield-exclamation fs-5"></i>
+                        <div>{{ error_bloqueo }}</div>
+                    </div>
+                {% elif form.errors %}
+                    <div class="alert alert-danger small" role="alert">
+                        Usuario o contraseña incorrectos. Verifica tus credenciales e inténtalo nuevamente.
+                        {% if intentos_restantes %}
+                            <div class="mt-1">
+                                Intentos restantes antes del bloqueo temporal:
+                                <strong>{{ intentos_restantes }}</strong>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label fw-semibold">Nombre de usuario</label>
+                        <input
+                            type="text"
+                            name="username"
+                            id="id_username"
+                            class="form-control"
+                            value="{{ form.username.value|default_if_none:'' }}"
+                            autocomplete="username"
+                            required
+                            autofocus
+                            placeholder="Ingresa tu usuario"
+                        >
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="id_password" class="form-label fw-semibold">Contraseña</label>
+                        <div class="input-group">
+                            <input
+                                type="password"
+                                name="password"
+                                id="id_password"
+                                class="form-control"
+                                autocomplete="current-password"
+                                required
+                                placeholder="Ingresa tu contraseña"
+                            >
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                id="togglePassword"
+                                aria-label="Mostrar u ocultar contraseña"
+                                aria-pressed="false"
+                                title="Mostrar contraseña"
+                            >
+                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Ingresar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const passwordInput = document.getElementById('id_password');
+        const toggleBtn = document.getElementById('togglePassword');
+        const toggleIcon = document.getElementById('togglePasswordIcon');
+
+        if (!passwordInput || !toggleBtn || !toggleIcon) return;
+
+        toggleBtn.addEventListener('click', function () {
+            const mostrar = passwordInput.type === 'password';
+            passwordInput.type = mostrar ? 'text' : 'password';
+            toggleIcon.className = mostrar ? 'bi bi-eye-slash' : 'bi bi-eye';
+            toggleBtn.setAttribute('aria-pressed', String(mostrar));
+            toggleBtn.setAttribute('title', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        });
+    })();
+</script>
+{% endblock %}

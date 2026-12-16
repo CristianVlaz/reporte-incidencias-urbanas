@@ -1,5 +1,58 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
+from django.db.models import Q
+
 from .models import Categoria, Estado, Incidencia
+
+User = get_user_model()
+
+
+class GrupoForm(forms.ModelForm):
+    permissions = forms.ModelMultipleChoiceField(
+        queryset=Permission.objects.none(),
+        required=False,
+        label='Permisos asignados al grupo',
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
+    )
+    usuarios = forms.ModelMultipleChoiceField(
+        queryset=User.objects.order_by('username'),
+        required=False,
+        label='Usuarios pertenecientes al grupo',
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name', 'permissions']
+        labels = {
+            'name': 'Nombre del grupo',
+        }
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: Administrador, Gestor Municipal, Ciudadano...',
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['permissions'].queryset = (
+            Permission.objects.select_related('content_type')
+            .filter(
+                Q(content_type__app_label='incidencias_app')
+                | Q(content_type__app_label='auth', content_type__model='group')
+            )
+            .order_by('content_type__app_label', 'content_type__model', 'codename')
+        )
+        if self.instance.pk:
+            self.fields['usuarios'].initial = self.instance.user_set.all()
+
+    def save(self, commit=True):
+        grupo = super().save(commit=commit)
+        if commit:
+            grupo.user_set.set(self.cleaned_data['usuarios'])
+        return grupo
 
 
 class CategoriaForm(forms.ModelForm):
@@ -95,15 +148,9 @@ class IncidenciaForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'Ej: Temuco',
             }),
-            'categoria': forms.Select(attrs={
-                'class': 'form-select',
-            }),
-            'estado': forms.Select(attrs={
-                'class': 'form-select',
-            }),
-            'prioridad': forms.Select(attrs={
-                'class': 'form-select',
-            }),
+            'categoria': forms.Select(attrs={'class': 'form-select'}),
+            'estado': forms.Select(attrs={'class': 'form-select'}),
+            'prioridad': forms.Select(attrs={'class': 'form-select'}),
             'nombre_reportante': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Nombre completo del ciudadano o gestor',

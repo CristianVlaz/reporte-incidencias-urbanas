@@ -4,20 +4,44 @@
 
 {% block contenido %}
 <section class="hero-card p-4 p-md-5 mb-4 shadow-sm">
-    <span class="badge bg-warning text-dark mb-3">Proyecto Municipal N.º 30 · Evaluación 3</span>
+    <span class="badge bg-warning text-dark mb-3">Proyecto Municipal N.º 30 · Evaluación 4</span>
     <h1 class="display-6 fw-bold mb-3">{{ nombre_proyecto }}</h1>
     <p class="lead mb-4">{{ descripcion }}</p>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'incidencias_app:incidencia_create' %}" class="btn btn-warning fw-semibold">
-            <i class="bi bi-plus-circle"></i> Reportar incidencia
-        </a>
-        <a href="{% url 'incidencias_app:incidencia_list' %}" class="btn btn-light">
-            <i class="bi bi-list-ul"></i> Ver incidencias
-        </a>
-        <a href="{% url 'incidencias_app:historial_list' %}" class="btn btn-outline-light">
-            <i class="bi bi-clock-history"></i> Ver historial de auditoría
-        </a>
+        {% if request.user.is_authenticated %}
+            {% if perms.incidencias_app.add_incidencia %}
+            <a href="{% url 'incidencias_app:incidencia_create' %}" class="btn btn-warning fw-semibold">
+                <i class="bi bi-plus-circle"></i> Reportar incidencia
+            </a>
+            {% endif %}
+            {% if perms.incidencias_app.view_incidencia %}
+            <a href="{% url 'incidencias_app:incidencia_list' %}" class="btn btn-light">
+                <i class="bi bi-list-ul"></i> Ver incidencias
+            </a>
+            {% endif %}
+            {% if perms.incidencias_app.view_historialestado %}
+            <a href="{% url 'incidencias_app:historial_list' %}" class="btn btn-outline-light">
+                <i class="bi bi-clock-history"></i> Ver historial de auditoría
+            </a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-warning fw-semibold">
+                <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión para gestionar
+            </a>
+            <a href="{% url 'swagger' %}" class="btn btn-outline-light">
+                <i class="bi bi-file-earmark-code"></i> Ver Swagger
+            </a>
+        {% endif %}
     </div>
+
+    {% if request.user.is_authenticated %}
+    <div class="mt-3 small text-light opacity-75">
+        <i class="bi bi-person-check-fill me-1"></i>
+        Sesión activa: <strong>{{ request.user.username }}</strong>
+        {% if grupos_usuario %} · Grupos: <strong>{{ grupos_usuario|join:", " }}</strong>{% endif %}
+        · Visitas en esta sesión: <strong>{{ visitas_sesion }}</strong>
+    </div>
+    {% endif %}
 </section>
 
 <section class="row g-3 mb-4">

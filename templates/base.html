@@ -63,29 +63,64 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'incidencias_app:home' %}">Inicio</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'incidencias_app:incidencia_list' %}">Incidencias</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'incidencias_app:categoria_list' %}">Categorías</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'incidencias_app:estado_list' %}">Estados</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'incidencias_app:historial_list' %}">Historial</a>
+                    {% if request.user.is_authenticated %}
+                        {% if perms.incidencias_app.view_incidencia %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'incidencias_app:incidencia_list' %}">Incidencias</a>
+                        </li>
+                        {% endif %}
+                        {% if perms.incidencias_app.view_categoria %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'incidencias_app:categoria_list' %}">Categorías</a>
+                        </li>
+                        {% endif %}
+                        {% if perms.incidencias_app.view_estado %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'incidencias_app:estado_list' %}">Estados</a>
+                        </li>
+                        {% endif %}
+                        {% if perms.incidencias_app.view_historialestado %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'incidencias_app:historial_list' %}">Historial</a>
+                        </li>
+                        {% endif %}
+                        {% if perms.auth.view_group %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'incidencias_app:grupo_list' %}">Grupos</a>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            API &amp; Docs
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/api/"><i class="bi bi-braces me-1"></i> API REST (DRF)</a></li>
+                            <li><a class="dropdown-item" href="{% url 'swagger' %}"><i class="bi bi-file-earmark-code me-1"></i> Swagger UI</a></li>
+                            <li><a class="dropdown-item" href="{% url 'redoc' %}"><i class="bi bi-book me-1"></i> ReDoc</a></li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'incidencias_app:acerca' %}">Acerca</a>
                     </li>
                 </ul>
-                <div class="d-flex gap-2">
-                    <a href="{% url 'incidencias_app:incidencia_create' %}" class="btn btn-warning btn-sm fw-semibold">
-                        <i class="bi bi-plus-circle"></i> Nueva incidencia
-                    </a>
-                    <a href="/api/" class="btn btn-outline-light btn-sm">
-                        <i class="bi bi-braces"></i> API REST
-                    </a>
+
+                <div class="d-flex align-items-center gap-2">
+                    {% if request.user.is_authenticated %}
+                        <span class="badge bg-light text-dark py-2 px-2">
+                            <i class="bi bi-person-circle me-1"></i>{{ request.user.username }}
+                        </span>
+                        <form action="{% url 'logout' %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-warning btn-sm fw-semibold">
+                                <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-warning btn-sm fw-semibold">
+                            <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -107,7 +142,7 @@
     <footer class="py-3 mt-auto">
         <div class="container d-flex flex-wrap justify-content-between align-items-center text-muted small">
             <span>Municipalidad · Sistema de Reporte de Incidencias Urbanas</span>
-            <span>Programación Backend · INACAP 2026</span>
+            <span>Programación Backend · INACAP 2026 · Evaluación 4</span>
         </div>
     </footer>
 

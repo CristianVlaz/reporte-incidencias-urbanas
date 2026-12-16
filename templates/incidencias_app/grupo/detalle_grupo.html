@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Detalle Grupo · {{ grupo.name }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Grupo: {{ grupo.name }}</h1>
+    <div class="d-flex gap-2">
+        {% if perms.auth.change_group %}
+        <a href="{% url 'incidencias_app:grupo_update' grupo.pk %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        {% endif %}
+        {% if perms.auth.delete_group %}
+        <a href="{% url 'incidencias_app:grupo_delete' grupo.pk %}" class="btn btn-danger btn-sm">
+            <i class="bi bi-trash"></i> Eliminar
+        </a>
+        {% endif %}
+        <a href="{% url 'incidencias_app:grupo_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">
+                Usuarios asignados ({{ grupo.user_set.count }})
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for usuario in grupo.user_set.all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">{{ usuario.username }}</div>
+                        <div class="small text-muted">{{ usuario.email|default:"Sin correo" }}</div>
+                    </div>
+                    {% if usuario.is_superuser %}
+                        <span class="badge bg-danger">Superuser</span>
+                    {% elif usuario.is_staff %}
+                        <span class="badge bg-warning text-dark">Staff</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Usuario</span>
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted small">Sin usuarios asignados.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">
+                Permisos asignados ({{ grupo.permissions.count }})
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Modelo</th>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for perm in grupo.permissions.all %}
+                        <tr>
+                            <td>{{ perm.content_type.model }}</td>
+                            <td><code>{{ perm.content_type.app_label }}.{{ perm.codename }}</code></td>
+                            <td class="small">{{ perm.name }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-3 text-muted small">Sin permisos asignados.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

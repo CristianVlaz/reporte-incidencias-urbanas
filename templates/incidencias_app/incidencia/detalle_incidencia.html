@@ -6,12 +6,16 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h1 class="h3 mb-0">Incidencia #{{ incidencia.id }}: {{ incidencia.titulo }}</h1>
     <div class="d-flex gap-2">
+        {% if perms.incidencias_app.change_incidencia %}
         <a href="{% url 'incidencias_app:incidencia_update' incidencia.pk %}" class="btn btn-primary btn-sm">
             <i class="bi bi-pencil"></i> Editar
         </a>
+        {% endif %}
+        {% if perms.incidencias_app.delete_incidencia %}
         <a href="{% url 'incidencias_app:incidencia_delete' incidencia.pk %}" class="btn btn-danger btn-sm">
             <i class="bi bi-trash"></i> Eliminar
         </a>
+        {% endif %}
         <a href="{% url 'incidencias_app:incidencia_list' %}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left"></i> Volver
         </a>
@@ -72,7 +76,9 @@
                 <li class="list-group-item">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <small class="text-muted">{{ cambio.fecha_cambio|date:"d/m/Y H:i" }}</small>
+                        {% if perms.incidencias_app.view_historialestado %}
                         <a href="{% url 'incidencias_app:historial_detail' cambio.pk %}" class="small">Ver registro</a>
+                        {% endif %}
                     </div>
                     <div class="fw-semibold small">
                         {{ cambio.estado_anterior.nombre|default:"Inicio" }} → {{ cambio.estado_nuevo.nombre }}

@@ -8,6 +8,13 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('acerca/', views.acerca, name='acerca'),
 
+    # CRUD Grupos y Permisos
+    path('grupos/', views.GrupoListView.as_view(), name='grupo_list'),
+    path('grupos/crear/', views.GrupoCreateView.as_view(), name='grupo_create'),
+    path('grupos/<int:pk>/', views.GrupoDetailView.as_view(), name='grupo_detail'),
+    path('grupos/<int:pk>/editar/', views.GrupoUpdateView.as_view(), name='grupo_update'),
+    path('grupos/<int:pk>/eliminar/', views.GrupoDeleteView.as_view(), name='grupo_delete'),
+
     # CRUD Incidencias
     path('incidencias/', views.IncidenciaListView.as_view(), name='incidencia_list'),
     path('incidencias/crear/', views.IncidenciaCreateView.as_view(), name='incidencia_create'),

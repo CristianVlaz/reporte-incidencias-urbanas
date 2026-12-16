@@ -8,9 +8,11 @@
         <h1 class="h3 mb-0">Incidencias Urbanas</h1>
         <p class="text-muted small mb-0">Gestión completa de reportes ciudadanos y seguimiento de estados.</p>
     </div>
+    {% if perms.incidencias_app.add_incidencia %}
     <a href="{% url 'incidencias_app:incidencia_create' %}" class="btn btn-primary">
         <i class="bi bi-plus-circle"></i> Nueva Incidencia
     </a>
+    {% endif %}
 </div>
 
 <div class="card border-0 shadow-sm">
@@ -55,12 +57,16 @@
                         <a href="{% url 'incidencias_app:incidencia_detail' incidencia.pk %}" class="btn btn-sm btn-outline-info" title="Ver detalle">
                             <i class="bi bi-eye"></i> Detalle
                         </a>
+                        {% if perms.incidencias_app.change_incidencia %}
                         <a href="{% url 'incidencias_app:incidencia_update' incidencia.pk %}" class="btn btn-sm btn-outline-primary" title="Editar">
                             <i class="bi bi-pencil"></i> Editar
                         </a>
+                        {% endif %}
+                        {% if perms.incidencias_app.delete_incidencia %}
                         <a href="{% url 'incidencias_app:incidencia_delete' incidencia.pk %}" class="btn btn-sm btn-outline-danger" title="Eliminar">
                             <i class="bi bi-trash"></i> Eliminar
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}
